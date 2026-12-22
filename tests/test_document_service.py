@@ -76,9 +76,7 @@ async def test_process_document_calls_llm(document: DocumentRequest) -> None:
 async def test_process_document_when_llm_fails(document: DocumentRequest) -> None:
     llm = AsyncMock(spec=LLMProviderProtocol)
 
-    llm.extract_financial_data.side_effect = TimeoutError(
-        "LLM request timed out"
-    )
+    llm.extract_financial_data.side_effect = TimeoutError("LLM request timed out")
 
     service = DocumentService(llm=llm)
 

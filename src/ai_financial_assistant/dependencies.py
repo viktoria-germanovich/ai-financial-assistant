@@ -1,24 +1,19 @@
-import os
-from collections.abc import AsyncIterator
+from fastapi import Request
 
-from dotenv import load_dotenv
-from openai import AsyncOpenAI
-
+from .config import settings
 from .llm import OpenAIService
 from .protocols import DocumentServiceProtocol
 from .services import DocumentService
 
-load_dotenv()
 
+def get_document_service(
+    request: Request,
+) -> DocumentServiceProtocol:
+    client = request.app.state.openai_client
 
-async def get_document_service() -> AsyncIterator[DocumentServiceProtocol]:
-    async with AsyncOpenAI(
-        timeout=30.0,
-        max_retries=2,
-    ) as client:
-        llm = OpenAIService(
-            client=client,
-            model=os.environ["OPENAI_MODEL"],
-        )
+    llm = OpenAIService(
+        client=client,
+        model=settings.openai_model,
+    )
 
-        yield DocumentService(llm=llm)
+    return DocumentService(llm=llm)

@@ -11,6 +11,7 @@ dependencies = [
     "fastapi[standard]>=0.168.1",
     "openai>=3.74.1",
     "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
     "python-dotenv>=1.2.4",
 ]
 
@@ -26,4 +27,22 @@ dev = [
     "httpx>=0.29.0",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
 ]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # Pyflakes
+    "I",    # Import sorting
+    "UP",   # Pyupgrade
+    "B",    # Bugbear
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
