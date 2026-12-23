@@ -13,6 +13,7 @@ from ai_financial_assistant.exceptions import (
 )
 from ai_financial_assistant.main import app
 from ai_financial_assistant.protocols import LLMProviderProtocol
+from ai_financial_assistant.repositories.document import DocumentRepository
 from ai_financial_assistant.services import DocumentService
 
 
@@ -33,9 +34,18 @@ def test_llm_error_handling(
     llm = AsyncMock(spec=LLMProviderProtocol)
     llm.extract_financial_data.side_effect = exception
 
-    service = DocumentService(llm=llm)
+    repository = AsyncMock(spec=DocumentRepository)
 
-    monkeypatch.setitem(app.dependency_overrides, get_document_service, lambda: service)
+    service = DocumentService(
+        llm=llm,
+        document_repository=repository,
+    )
+
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_document_service,
+        lambda: service,
+    )
 
     with TestClient(app) as client:
         response = client.post(
@@ -53,3 +63,5 @@ def test_llm_error_handling(
         "error": type(exception).__name__,
         "detail": str(exception),
     }
+
+    repository.create.assert_not_awaited()

@@ -5,7 +5,7 @@ from enum import Enum
 from pydantic import BaseModel, Field
 
 
-class DocumentType(str, Enum):
+class DocumentType(str, Enum):  # noqa: UP042
     INVOICE = "invoice"
     RECEIPT = "receipt"
     BANK_STATEMENT = "bank_statement"

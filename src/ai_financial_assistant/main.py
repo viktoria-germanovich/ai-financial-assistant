@@ -1,8 +1,12 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
+from openai import AsyncOpenAI
 
+from .config import settings
 from .dependencies import get_document_service
 from .exceptions import (
     LLMError,
@@ -14,9 +18,22 @@ from .exceptions import (
 from .protocols import DocumentServiceProtocol
 from .schemas import DocumentRequest, DocumentResponse
 
+
+@asynccontextmanager
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    async with AsyncOpenAI(
+        api_key=settings.openai_api_key,
+        timeout=30.0,
+        max_retries=2,
+    ) as client:
+        application.state.openai_client = client
+        yield
+
+
 app = FastAPI(
     title="AI Financial Document Assistant",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 
